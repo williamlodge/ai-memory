@@ -1,0 +1,121 @@
+{
+ "name": "AI Memory \u2013 Record William's correction (pending approval)",
+ "active": false,
+ "id": "aimemFeedback01",
+ "nodes": [
+  {
+   "parameters": {},
+   "name": "Manual Trigger",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "id": "manual-trigger"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a0",
+       "name": "project",
+       "value": "williamscompass",
+       "type": "string"
+      },
+      {
+       "id": "a1",
+       "name": "category",
+       "value": "email-reply",
+       "type": "string"
+      },
+      {
+       "id": "a2",
+       "name": "original",
+       "value": "Hey Sam! Sure, we'll list you right away.",
+       "type": "string"
+      },
+      {
+       "id": "a3",
+       "name": "revised",
+       "value": "Hello Sam,\n\nThank you for reaching out. You can submit your pantry through the Williams Compass listing form; we verify every listing before it goes live.\n\nBest regards,\nWilliam",
+       "type": "string"
+      },
+      {
+       "id": "a4",
+       "name": "correction",
+       "value": "Email replies: open with 'Hello <name>,', never promise a listing before verification, sign as William.",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "name": "Draft and revision",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "id": "draft-and-revision"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://memory.williamlodge.com/api/feedback",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ project: $json.project, category: $json.category, original: $json.original, revised: $json.revised, correction: $json.correction, source: 'n8n correction workflow' }) }}",
+    "options": {
+     "timeout": 30000
+    }
+   },
+   "name": "Record feedback",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    460,
+    0
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "aimemN8nKey0001",
+     "name": "AI Memory (n8n key)"
+    }
+   },
+   "id": "record-feedback"
+  }
+ ],
+ "connections": {
+  "Manual Trigger": {
+   "main": [
+    [
+     {
+      "node": "Draft and revision",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Draft and revision": {
+   "main": [
+    [
+     {
+      "node": "Record feedback",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

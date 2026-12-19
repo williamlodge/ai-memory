@@ -15,7 +15,7 @@ const out = execFileSync("node", ["dist/cli.js", "add-agent", "tester"], { env }
 const token = out.match(/mem_[\w-]+/)[0];
 
 const srv = spawn("node", ["dist/server.js"], { env, stdio: "inherit" });
-await new Promise((r) => setTimeout(r, 800));
+for (let i = 0; i < 100; i++) { try { if ((await fetch(base + "/health")).ok) break; } catch {} await new Promise((r) => setTimeout(r, 100)); }
 
 let failed = false;
 const check = (ok, label) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`); if (!ok) failed = true; };

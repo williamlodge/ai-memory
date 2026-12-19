@@ -1,0 +1,191 @@
+{
+ "name": "AI Memory \u2013 Email draft assistant (draft only, never sends)",
+ "active": false,
+ "id": "aimemEmailDraft1",
+ "nodes": [
+  {
+   "parameters": {},
+   "name": "Manual Trigger",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "id": "manual-trigger"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a0",
+       "name": "from",
+       "value": "Sam Rivera <sam@example.org>",
+       "type": "string"
+      },
+      {
+       "id": "a1",
+       "name": "subject",
+       "value": "Question about the Williams Compass resource listing",
+       "type": "string"
+      },
+      {
+       "id": "a2",
+       "name": "body",
+       "value": "Hi, I run a small food pantry in Aurora. How do we get listed on Williams Compass, and do you verify listings? Thanks, Sam",
+       "type": "string"
+      },
+      {
+       "id": "a3",
+       "name": "project",
+       "value": "williamscompass",
+       "type": "string"
+      },
+      {
+       "id": "a4",
+       "name": "category",
+       "value": "email-reply",
+       "type": "string"
+      },
+      {
+       "id": "a5",
+       "name": "model",
+       "value": "qwen3.5:4b",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "name": "Sample email",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "id": "sample-email"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://memory.williamlodge.com/api/ask",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ project: $json.project, category: $json.category, model: $json.model, max_tokens: 300, question: 'Write a reply to this email.\\nFrom: ' + $json.from + '\\nSubject: ' + $json.subject + '\\n\\n' + $json.body, task: 'Draft a short, polite reply for William to review. Follow approved guidance. Use only facts from the notes; if unsure, say William will follow up. This is a DRAFT: never claim it was sent.' }) }}",
+    "options": {
+     "timeout": 480000
+    }
+   },
+   "name": "Draft with memory",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    460,
+    0
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "aimemN8nKey0001",
+     "name": "AI Memory (n8n key)"
+    }
+   },
+   "id": "draft-with-memory"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a0",
+       "name": "draft",
+       "value": "={{ $json.answer }}",
+       "type": "string"
+      },
+      {
+       "id": "aw",
+       "name": "warnings",
+       "value": "={{ ($json.warnings || []).join('; ') || 'none' }}",
+       "type": "string"
+      },
+      {
+       "id": "a1",
+       "name": "model",
+       "value": "={{ $json.model }}",
+       "type": "string"
+      },
+      {
+       "id": "a2",
+       "name": "memories_used",
+       "value": "={{ $json.memories_used.map(m => '#' + m.id + ' ' + m.status).join(', ') }}",
+       "type": "string"
+      },
+      {
+       "id": "a3",
+       "name": "status",
+       "value": "DRAFT - needs William's review. Not sent.",
+       "type": "string"
+      },
+      {
+       "id": "a4",
+       "name": "seconds",
+       "value": "={{ $json.timing.total_s }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "name": "Draft for review",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    700,
+    0
+   ],
+   "id": "draft-for-review"
+  }
+ ],
+ "connections": {
+  "Manual Trigger": {
+   "main": [
+    [
+     {
+      "node": "Sample email",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Sample email": {
+   "main": [
+    [
+     {
+      "node": "Draft with memory",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Draft with memory": {
+   "main": [
+    [
+     {
+      "node": "Draft for review",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}
